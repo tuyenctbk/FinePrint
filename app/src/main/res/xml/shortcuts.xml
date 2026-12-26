@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="shortcut_camera_scan"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_camera_short"
+        android:shortcutLongLabel="@string/shortcut_camera_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.soloprono.fineprint"
+            android:targetClass="com.example.MainActivity">
+            <extra android:name="fineprint_shortcut" android:value="camera" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="shortcut_import_pdf"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_pdf_short"
+        android:shortcutLongLabel="@string/shortcut_pdf_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.soloprono.fineprint"
+            android:targetClass="com.example.MainActivity">
+            <extra android:name="fineprint_shortcut" android:value="pdf" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="shortcut_paste_text"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_paste_short"
+        android:shortcutLongLabel="@string/shortcut_paste_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.soloprono.fineprint"
+            android:targetClass="com.example.MainActivity">
+            <extra android:name="fineprint_shortcut" android:value="paste" />
+        </intent>
+    </shortcut>
+</shortcuts>

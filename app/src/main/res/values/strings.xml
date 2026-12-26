@@ -1,0 +1,117 @@
+<resources>
+    <string name="app_name">FinePrint</string>
+    <string name="tagline">Spot traps before you sign. Private, offline-ready, zero sneaky renewals.</string>
+    <string name="disclaimer_banner">Informational fine-print reader only — not legal advice. Laws vary by jurisdiction; consult a licensed attorney before signing.</string>
+
+    <!-- Navigation -->
+    <string name="nav_vault">Vault</string>
+    <string name="nav_scan">Scan</string>
+    <string name="nav_ai_controls">AI &amp; Privacy</string>
+
+    <!-- Content Descriptions -->
+    <string name="cd_hero_illustration">Editorial illustration of a magnifying lens scanning a contract for red flags</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_delete_contract">Delete contract from local vault</string>
+    <string name="cd_share_red_flag">Share anonymized red flag summary</string>
+    <string name="cd_copy_pushback">Copy polite pushback message</string>
+    <string name="cd_flag_ai_output">Report inaccurate AI output</string>
+    <string name="cd_add_calendar_reminder">Add cancellation reminder to calendar</string>
+    <string name="cd_toggle_api_key_visibility">Toggle API key visibility</string>
+
+    <!-- Shortcuts -->
+    <string name="shortcut_camera_short">Scan Photo</string>
+    <string name="shortcut_camera_long">Scan contract pages with camera</string>
+    <string name="shortcut_pdf_short">Import PDF</string>
+    <string name="shortcut_pdf_long">Audit a PDF contract file</string>
+    <string name="shortcut_paste_short">Paste Text</string>
+    <string name="shortcut_paste_long">Paste fine print for instant audit</string>
+
+    <!-- Common Actions -->
+    <string name="action_cancel">Cancel</string>
+    <string name="action_confirm">Confirm</string>
+    <string name="action_save">Save</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_dismiss">Dismiss</string>
+    <string name="action_done">Done</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_share">Share</string>
+    <string name="action_export">Export</string>
+    <string name="action_rescan">Rescan</string>
+    <string name="action_compare">Compare</string>
+    <string name="action_audit">Audit</string>
+    <string name="action_undo">Undo</string>
+    <string name="action_apply">Apply</string>
+    <string name="action_close">Close</string>
+    <string name="action_edit">Edit</string>
+
+    <!-- Vault Screen -->
+    <string name="vault_title">Contract Vault</string>
+    <string name="vault_search_placeholder">Search contracts, clauses, parties…</string>
+    <string name="vault_empty_title">No contracts scanned yet</string>
+    <string name="vault_empty_subtitle">Scan a lease, employment agreement, NDA, or terms of service to uncover hidden risks.</string>
+    <string name="vault_filter_all">All</string>
+    <string name="vault_filter_critical">High Risk</string>
+    <string name="vault_filter_pinned">Pinned</string>
+    <string name="vault_deadlines_title">Upcoming Deadlines &amp; Opt-Outs</string>
+    <string name="vault_btn_custom_deadline">Add Reminder</string>
+    <string name="vault_btn_export_all_ics">Export All (.ics)</string>
+
+    <!-- Scan Screen -->
+    <string name="scan_screen_title">Scan Fine Print</string>
+    <string name="scan_title_label">Contract or Document Title</string>
+    <string name="scan_title_placeholder">e.g. Oak Ridge Apartment Lease</string>
+    <string name="scan_text_label">Contract Clauses or Fine Print</string>
+    <string name="scan_text_placeholder">Paste text, take photos, or import PDF…</string>
+    <string name="scan_btn_camera">Camera Scan</string>
+    <string name="scan_btn_pdf">Import Document</string>
+    <string name="scan_btn_paste">Paste Text</string>
+    <string name="scan_btn_clear">Clear Draft</string>
+    <string name="scan_btn_run_audit">Run Red-Flag Audit</string>
+    <string name="scan_chip_append_mode">Append extra pages</string>
+    <string name="scan_batch_tray_title">Multi-page scan tray</string>
+
+    <!-- Analysis Screen -->
+    <string name="tab_red_flags">Red Flags</string>
+    <string name="tab_dates_money">Dates &amp; Money</string>
+    <string name="tab_negotiate">Negotiate</string>
+    <string name="tab_ask">Ask Contract</string>
+    <string name="tab_document">Document</string>
+    <string name="risk_score_label">Risk Score</string>
+    <string name="verdict_safe">Safe</string>
+    <string name="verdict_caution">Caution</string>
+    <string name="verdict_high_risk">High Risk</string>
+    <string name="verdict_critical">Critical</string>
+    <string name="btn_create_draft_v2">Create Revised Draft (v2)</string>
+    <string name="btn_export_pdf_report">Export PDF Report</string>
+    <string name="btn_export_redline_memo">Export Redline Memo</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">AI &amp; Privacy Controls</string>
+    <string name="settings_execution_mode">Execution Mode</string>
+    <string name="settings_mode_deterministic">Offline Deterministic Only</string>
+    <string name="settings_mode_byok">Bring Your Own Key (BYOK)</string>
+    <string name="settings_mode_gemini">Cloud AI (Gemini)</string>
+    <string name="settings_privacy_pii_redaction">Local PII Redaction</string>
+    <string name="settings_privacy_pii_desc">Strip names, emails, phones, and addresses on-device before any cloud audit.</string>
+    <string name="settings_theme_mode">Appearance</string>
+    <string name="settings_theme_system">System Default</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_backup_export">Export Encrypted Vault Backup</string>
+    <string name="settings_backup_import">Import Encrypted Vault Backup</string>
+    <string name="settings_privacy_policy_title">Privacy Policy</string>
+    <string name="settings_privacy_policy_desc">Read our privacy-first commitment and zero-data-collection policy.</string>
+
+    <!-- Engagement & Auto Suggestions -->
+    <string name="suggestion_rate_title">Enjoying FinePrint?</string>
+    <string name="suggestion_rate_desc">Your rating helps us keep contracts fair and fine print transparent for everyone.</string>
+    <string name="suggestion_share_title">Share FinePrint</string>
+    <string name="suggestion_share_desc">Help friends and family spot hidden traps, renewals, and unfair clauses before signing.</string>
+    <string name="suggestion_update_title">Update Available</string>
+    <string name="suggestion_update_desc">A new version of FinePrint with enhanced contract protection rules is available.</string>
+    <string name="suggestion_btn_rate">Rate on Google Play</string>
+    <string name="suggestion_btn_share">Share App</string>
+    <string name="suggestion_btn_update">Update Now</string>
+    <string name="suggestion_btn_later">Maybe Later</string>
+    <string name="suggestion_btn_never">Don\'t Show Again</string>
+</resources>
