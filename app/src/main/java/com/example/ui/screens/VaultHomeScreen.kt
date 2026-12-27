@@ -295,7 +295,7 @@ fun VaultHomeScreen(
 
             if (contracts.isEmpty()) {
                 item(key = "empty_vault") {
-                    VaultEmptyContractsCard()
+                    VaultEmptyContractsCard(onStartScan = { onOpenNewScan("paste") })
                 }
             } else if (filteredContracts.isEmpty() && hasActiveFilters) {
                 item(key = "empty_filtered_vault") {
@@ -312,7 +312,8 @@ fun VaultHomeScreen(
                             renamingContract = contract
                         },
                         onUpdateLifecycleStatus = { status -> onUpdateLifecycleStatus(contract, status) },
-                        onDelete = { onDeleteContract(contract.id) }
+                        onDelete = { onDeleteContract(contract.id) },
+                        modifier = Modifier.animateItem()
                     )
                 }
             }

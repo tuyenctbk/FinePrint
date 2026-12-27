@@ -3,6 +3,14 @@ package com.example.ui.screens
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.EaseOutCubic
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -374,7 +382,18 @@ fun ContractAnalysisScreen(
         }
 
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-            when (selectedTab) {
+            AnimatedContent(
+                targetState = selectedTab,
+                transitionSpec = {
+                    val forward = targetState > initialState
+                    (fadeIn(tween(220, easing = EaseOutCubic)) +
+                        slideInHorizontally(tween(240, easing = EaseOutCubic)) { w -> if (forward) w / 12 else -w / 12 }) togetherWith
+                        (fadeOut(tween(150)) +
+                            slideOutHorizontally(tween(180)) { w -> if (forward) -w / 14 else w / 14 })
+                },
+                label = "analysis_tab_content"
+            ) { activeTab ->
+            when (activeTab) {
                 0 -> RedFlagsTab(
                     contract = contract,
                     audioIsSpeaking = audioController.isSpeaking,
@@ -516,6 +535,7 @@ fun ContractAnalysisScreen(
                     },
                     onSafeExportMessage = onShowToast
                 )
+            }
             }
         }
     }

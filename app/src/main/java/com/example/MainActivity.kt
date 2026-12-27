@@ -4,6 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.WindowManager
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -14,27 +15,36 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.ai.configureAppCheck
-import com.example.di.AppContainer
 import com.example.domain.model.AppThemeMode
+import com.example.domain.notifications.EXTRA_CONTRACT_ID
 import com.example.ui.FinePrintAppShell
 import com.example.ui.FinePrintViewModel
 import com.example.ui.components.VaultLockScreen
 import com.example.ui.screens.OnboardingScreen
 import com.example.ui.theme.FinePrintTheme
 
+private const val LOCK_TIMEOUT_MS = 2_000L
+private const val KEY_VAULT_LOCKED = "key_vault_locked"
+private const val KEY_LOCK_INITIALIZED = "key_lock_initialized"
+private const val KEY_BACKGROUNDED_AT_MS = "key_backgrounded_at_ms"
+
 class MainActivity : FragmentActivity() {
 
-    private lateinit var appContainer: AppContainer
     private lateinit var viewModel: FinePrintViewModel
     private val isVaultLocked = mutableStateOf(false)
     private var hasInitializedLock = false
+    private var backgroundedAtMs: Long = 0L
     private val pendingLaunchShortcut = mutableStateOf<String?>(null)
+    private val pendingNavigateToScan = mutableStateOf(false)
+    private val pendingOpenContractId = mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
 
         // STEP 1 (MANDATORY): Configure Firebase App Check with launch Intent before any UI or ViewModel
@@ -42,11 +52,24 @@ class MainActivity : FragmentActivity() {
 
         enableEdgeToEdge()
 
-        appContainer = AppContainer(applicationContext)
+        val appContainer = (application as FinePrintApplication).appContainer
         viewModel = ViewModelProvider(this, FinePrintViewModel.Factory(appContainer))[FinePrintViewModel::class.java]
 
-        val sharedIntentHandled = handleIncomingShareIntent(intent)
-        val shortcutHandled = handleShortcutIntent(intent)
+        splashScreen.setKeepOnScreenCondition { !viewModel.hasLoadedSettings.value }
+
+        if (savedInstanceState != null) {
+            isVaultLocked.value = savedInstanceState.getBoolean(KEY_VAULT_LOCKED, false)
+            hasInitializedLock = savedInstanceState.getBoolean(KEY_LOCK_INITIALIZED, false)
+            backgroundedAtMs = savedInstanceState.getLong(KEY_BACKGROUNDED_AT_MS, 0L)
+        }
+
+        if (handleIncomingShareIntent(intent)) {
+            pendingNavigateToScan.value = true
+        }
+        if (handleShortcutIntent(intent)) {
+            pendingNavigateToScan.value = true
+        }
+        handleNotificationContractIntent(intent)
 
         setContent {
             val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -92,9 +115,12 @@ class MainActivity : FragmentActivity() {
                     else -> {
                         FinePrintAppShell(
                             viewModel = viewModel,
-                            startOnScan = sharedIntentHandled || shortcutHandled,
+                            pendingNavigateToScan = pendingNavigateToScan.value,
+                            onConsumePendingNavigateToScan = { pendingNavigateToScan.value = false },
                             incomingShortcutHint = pendingLaunchShortcut.value,
-                            onConsumeIncomingShortcut = { pendingLaunchShortcut.value = null }
+                            onConsumeIncomingShortcut = { pendingLaunchShortcut.value = null },
+                            pendingOpenContractId = pendingOpenContractId.value,
+                            onConsumePendingOpenContractId = { pendingOpenContractId.value = null }
                         )
                     }
                 }
@@ -102,17 +128,57 @@ class MainActivity : FragmentActivity() {
         }
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(KEY_VAULT_LOCKED, isVaultLocked.value)
+        outState.putBoolean(KEY_LOCK_INITIALIZED, hasInitializedLock)
+        outState.putLong(KEY_BACKGROUNDED_AT_MS, backgroundedAtMs)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (
+            ::viewModel.isInitialized &&
+            viewModel.settings.value.biometricLockEnabled &&
+            backgroundedAtMs > 0L
+        ) {
+            val elapsed = SystemClock.elapsedRealtime() - backgroundedAtMs
+            if (elapsed > LOCK_TIMEOUT_MS) {
+                isVaultLocked.value = true
+            }
+            backgroundedAtMs = 0L
+        }
+    }
+
     override fun onStop() {
         super.onStop()
-        if (::viewModel.isInitialized && viewModel.settings.value.biometricLockEnabled) {
-            isVaultLocked.value = true
+        if (
+            !isChangingConfigurations &&
+            ::viewModel.isInitialized &&
+            viewModel.settings.value.biometricLockEnabled
+        ) {
+            backgroundedAtMs = SystemClock.elapsedRealtime()
         }
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        handleIncomingShareIntent(intent)
-        handleShortcutIntent(intent)
+        setIntent(intent)
+        if (handleIncomingShareIntent(intent)) {
+            pendingNavigateToScan.value = true
+        }
+        if (handleShortcutIntent(intent)) {
+            pendingNavigateToScan.value = true
+        }
+        handleNotificationContractIntent(intent)
+    }
+
+    private fun handleNotificationContractIntent(intent: Intent?) {
+        val contractId = intent?.getStringExtra(EXTRA_CONTRACT_ID)?.takeIf {
+            it.isNotBlank() && it != "general"
+        } ?: return
+        pendingOpenContractId.value = contractId
+        intent.removeExtra(EXTRA_CONTRACT_ID)
     }
 
     private fun handleShortcutIntent(intent: Intent?): Boolean {

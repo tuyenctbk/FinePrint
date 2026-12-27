@@ -1,5 +1,10 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -160,15 +165,22 @@ fun OnboardingScreen(
             ) {
                 repeat(3) { index ->
                     val active = pagerState.currentPage == index
+                    val dotWidth by animateDpAsState(
+                        targetValue = if (active) 28.dp else 8.dp,
+                        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow),
+                        label = "onboarding_dot_width"
+                    )
+                    val dotColor by animateColorAsState(
+                        targetValue = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                        animationSpec = tween(220),
+                        label = "onboarding_dot_color"
+                    )
                     Box(
                         modifier = Modifier
                             .height(8.dp)
-                            .width(if (active) 24.dp else 8.dp)
+                            .width(dotWidth)
                             .clip(CircleShape)
-                            .background(
-                                if (active) MaterialTheme.colorScheme.primary
-                                else MaterialTheme.colorScheme.outlineVariant
-                            )
+                            .background(dotColor)
                     )
                 }
             }
@@ -374,16 +386,26 @@ private fun OnboardingRolePickerCard(
         ) {
             UserRole.entries.forEach { role ->
                 val isSelected = selectedRole == role
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = if (isSelected) {
+                val roleBg by animateColorAsState(
+                    targetValue = if (isSelected) {
                         MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
                     } else {
                         MaterialTheme.colorScheme.surface
                     },
+                    animationSpec = tween(220),
+                    label = "role_bg"
+                )
+                val roleBorder by animateColorAsState(
+                    targetValue = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                    animationSpec = tween(220),
+                    label = "role_border"
+                )
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = roleBg,
                     border = BorderStroke(
                         width = if (isSelected) 1.5.dp else 1.dp,
-                        color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+                        color = roleBorder
                     ),
                     modifier = Modifier
                         .fillMaxWidth()

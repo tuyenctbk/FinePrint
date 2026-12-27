@@ -1,5 +1,10 @@
 package com.example.ui.screens.vault
 
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -100,16 +105,37 @@ fun HeroBannerCard(
                     .padding(18.dp),
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
+                val pulseTransition = rememberInfiniteTransition(label = "pii_shield_pulse")
+                val dotAlpha by pulseTransition.animateFloat(
+                    initialValue = 0.45f,
+                    targetValue = 1.0f,
+                    animationSpec = infiniteRepeatable(
+                        animation = tween(1100),
+                        repeatMode = RepeatMode.Reverse
+                    ),
+                    label = "pii_dot_alpha"
+                )
                 Surface(
                     shape = RoundedCornerShape(50),
                     color = Color(0xFF0F6B5E).copy(alpha = 0.92f)
                 ) {
-                    Text(
-                        text = if (redactPiiEnabled) "PII Shield Active · Offline-Ready" else "Offline-Ready Scanner",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = Color.White,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                    )
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(7.dp)
+                                .clip(CircleShape)
+                                .background(Color(0xFF7CF2DC).copy(alpha = dotAlpha))
+                        )
+                        Text(
+                            text = if (redactPiiEnabled) "PII Shield Active · Offline-Ready" else "Offline-Ready Scanner",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Color.White
+                        )
+                    }
                 }
 
                 Column(

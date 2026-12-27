@@ -236,7 +236,7 @@ class ByokRestAiAnalyzer {
 
         return try {
             client.newCall(httpRequest).execute().use { response ->
-                val bodyString = response.body?.string().orEmpty()
+                val bodyString = response.body.string()
                 if (!response.isSuccessful) {
                     val failure = mapHttpError(config, response.code, bodyString)
                     return Result.failure(AiFailureException(failure))

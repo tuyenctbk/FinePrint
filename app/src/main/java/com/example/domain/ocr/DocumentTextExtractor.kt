@@ -8,6 +8,7 @@ import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.util.Log
+import androidx.exifinterface.media.ExifInterface
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
@@ -61,7 +62,8 @@ class DocumentTextExtractor(private val context: Context) {
             val bitmap = decodeScaledBitmap(uri, maxDim = 2048)
             if (bitmap != null) {
                 try {
-                    val pageText = recognizeBitmap(bitmap).trim()
+                    val rotation = readExifRotationDegrees(uri)
+                    val pageText = recognizeBitmap(bitmap, rotation).trim()
                     if (pageText.length < 40) lowTextPages++
                     if (builder.isNotEmpty()) builder.append("\n\n")
                     builder.append("--- Page ${index + 1} ---\n").append(pageText)
@@ -150,7 +152,8 @@ class DocumentTextExtractor(private val context: Context) {
         val bitmap = decodeScaledBitmap(uri, maxDim = 2048)
             ?: throw IllegalStateException("Could not decode image from device.")
         try {
-            val text = recognizeBitmap(bitmap).trim()
+            val rotation = readExifRotationDegrees(uri)
+            val text = recognizeBitmap(bitmap, rotation).trim()
             val warning = if (text.length < 60) {
                 "Low text density detected. Try retaking the photo flat with bright lighting or edit the extracted text below."
             } else {
@@ -185,9 +188,23 @@ class DocumentTextExtractor(private val context: Context) {
         }
     }
 
-    private suspend fun recognizeBitmap(bitmap: Bitmap): String =
+    private fun readExifRotationDegrees(uri: Uri): Int = runCatching {
+        context.contentResolver.openInputStream(uri)?.use { stream ->
+            when (ExifInterface(stream).getAttributeInt(
+                ExifInterface.TAG_ORIENTATION,
+                ExifInterface.ORIENTATION_NORMAL
+            )) {
+                ExifInterface.ORIENTATION_ROTATE_90 -> 90
+                ExifInterface.ORIENTATION_ROTATE_180 -> 180
+                ExifInterface.ORIENTATION_ROTATE_270 -> 270
+                else -> 0
+            }
+        } ?: 0
+    }.getOrDefault(0)
+
+    private suspend fun recognizeBitmap(bitmap: Bitmap, rotationDegrees: Int = 0): String =
         suspendCancellableCoroutine { cont ->
-            val inputImage = InputImage.fromBitmap(bitmap, 0)
+            val inputImage = InputImage.fromBitmap(bitmap, rotationDegrees)
             recognizer.process(inputImage)
                 .addOnSuccessListener { result ->
                     if (cont.isActive) cont.resume(result.text)

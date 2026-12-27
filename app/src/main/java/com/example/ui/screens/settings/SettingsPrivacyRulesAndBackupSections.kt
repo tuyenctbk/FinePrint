@@ -32,8 +32,14 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.example.domain.model.AiPrivacySettings
@@ -41,6 +47,7 @@ import com.example.domain.model.AppThemeMode
 import com.example.domain.model.CustomRedFlagRule
 import com.example.domain.model.RiskSensitivity
 import com.example.domain.model.UserRole
+import com.example.ui.components.canAuthenticateDevice
 
 @Composable
 fun PrivacyShieldSection(
@@ -49,9 +56,11 @@ fun PrivacyShieldSection(
     onToggleInspectBeforeSend: (Boolean) -> Unit,
     onToggleBiometricLock: (Boolean) -> Unit,
     onToggleBlockScreenshots: (Boolean) -> Unit,
-    onResetCloudConsent: () -> Unit
+    onResetCloudConsent: () -> Unit,
+    onShowMessage: (String) -> Unit = {}
 ) {
-    SettingsSectionCard(title = "3. Privacy & Local PII Shield") {
+    val context = LocalContext.current
+    SettingsSectionCard(title = "Privacy & Local PII Shield") {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             ToggleSettingRow(
                 title = "Pre-Cloud PII Scrubber",
@@ -74,7 +83,13 @@ fun PrivacyShieldSection(
                 subtitle = "Require fingerprint, face unlock, or device PIN when opening FinePrint or returning from background.",
                 checked = settings.biometricLockEnabled,
                 tag = "settings_biometric_lock_switch",
-                onCheckedChange = onToggleBiometricLock
+                onCheckedChange = { enable ->
+                    if (enable && !canAuthenticateDevice(context)) {
+                        onShowMessage("Set up a screen lock, PIN, or biometrics in Android Settings first.")
+                    } else {
+                        onToggleBiometricLock(enable)
+                    }
+                }
             )
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             ToggleSettingRow(
@@ -118,7 +133,13 @@ fun AuditLensSection(
     onSelectLanguage: (String) -> Unit,
     onUpdateWatchlist: (String) -> Unit
 ) {
-    SettingsSectionCard(title = "5. Audit Lens, Language & Watchlist") {
+    var watchlistDraft by remember { mutableStateOf(settings.customWatchlist) }
+    LaunchedEffect(settings.customWatchlist) {
+        if (settings.customWatchlist != watchlistDraft && watchlistDraft.isBlank()) {
+            watchlistDraft = settings.customWatchlist
+        }
+    }
+    SettingsSectionCard(title = "Audit Lens, Language & Watchlist") {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Default Perspective", style = MaterialTheme.typography.titleSmall)
             FlowRow(
@@ -163,8 +184,11 @@ fun AuditLensSection(
             }
 
             OutlinedTextField(
-                value = settings.customWatchlist,
-                onValueChange = onUpdateWatchlist,
+                value = watchlistDraft,
+                onValueChange = { next ->
+                    watchlistDraft = next
+                    onUpdateWatchlist(next)
+                },
                 label = { Text("Custom Watchlist Topics (comma-separated)") },
                 placeholder = { Text("e.g., pet fees, subletting, remote work, parking") },
                 supportingText = {
@@ -185,7 +209,7 @@ fun CustomRulesSection(
     onDeleteCustomRule: (String) -> Unit,
     onOpenAddRule: () -> Unit
 ) {
-    SettingsSectionCard(title = "6. Custom Offline Red-Flag Rules") {
+    SettingsSectionCard(title = "Custom Offline Red-Flag Rules") {
         Text(
             text = "Define personal deal-breaker keywords evaluated 100% offline during every scan alongside FinePrint's 40+ built-in rules.",
             style = MaterialTheme.typography.bodySmall,
@@ -284,7 +308,7 @@ fun AppearanceSection(
     onSelectThemeMode: (AppThemeMode) -> Unit,
     onReplayOnboarding: () -> Unit
 ) {
-    SettingsSectionCard(title = "7. Appearance & Walkthrough") {
+    SettingsSectionCard(title = "Appearance & Walkthrough") {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)

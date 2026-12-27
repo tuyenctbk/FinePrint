@@ -21,8 +21,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -31,6 +33,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.domain.model.AiPrivacySettings
 import com.example.domain.model.AnalysisStage
 import com.example.domain.model.ContractType
@@ -92,7 +97,18 @@ fun ScanContractScreen(
     var appendModeOverride by remember { mutableStateOf<Boolean?>(null) }
     val hasExistingText = draft.rawText.isNotBlank()
     val appendToDraft = hasExistingText && (appendModeOverride ?: true)
-    val hasClipboardText = remember(draft.rawText) { hasClipboardTextReady(context) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var clipboardCheckTick by remember { mutableIntStateOf(0) }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                clipboardCheckTick++
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    val hasClipboardText = remember(draft.rawText, clipboardCheckTick) { hasClipboardTextReady(context) }
 
     val pdfPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()

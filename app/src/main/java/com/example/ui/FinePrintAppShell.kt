@@ -37,6 +37,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.R
@@ -59,9 +60,12 @@ private data class TopLevelDestination(
 @Composable
 fun FinePrintAppShell(
     viewModel: FinePrintViewModel,
-    startOnScan: Boolean,
+    pendingNavigateToScan: Boolean = false,
+    onConsumePendingNavigateToScan: () -> Unit = {},
     incomingShortcutHint: String? = null,
-    onConsumeIncomingShortcut: () -> Unit = {}
+    onConsumeIncomingShortcut: () -> Unit = {},
+    pendingOpenContractId: String? = null,
+    onConsumePendingOpenContractId: () -> Unit = {}
 ) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -100,10 +104,31 @@ fun FinePrintAppShell(
             onConsumeIncomingShortcut()
             if (currentRoute != ROUTE_SCAN) {
                 navController.navigate(ROUTE_SCAN) {
-                    popUpTo(ROUTE_VAULT) { saveState = true }
+                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
                     launchSingleTop = true
                 }
             }
+        }
+    }
+
+    LaunchedEffect(pendingNavigateToScan) {
+        if (pendingNavigateToScan) {
+            onConsumePendingNavigateToScan()
+            if (currentRoute != ROUTE_SCAN) {
+                navController.navigate(ROUTE_SCAN) {
+                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                    launchSingleTop = true
+                }
+            }
+        }
+    }
+
+    LaunchedEffect(pendingOpenContractId) {
+        val id = pendingOpenContractId
+        if (!id.isNullOrBlank()) {
+            onConsumePendingOpenContractId()
+            selectedDetailContractId = id
+            navController.navigate("analysis/$id") { launchSingleTop = true }
         }
     }
 
@@ -172,7 +197,7 @@ fun FinePrintAppShell(
 
     fun navigateTopLevel(route: String) {
         navController.navigate(route) {
-            popUpTo(ROUTE_VAULT) { saveState = true }
+            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
             launchSingleTop = true
             restoreState = true
         }
@@ -234,7 +259,6 @@ fun FinePrintAppShell(
 
                 FinePrintNavGraph(
                     navController = navController,
-                    startDestination = if (startOnScan) ROUTE_SCAN else ROUTE_VAULT,
                     useListDetail = useListDetail,
                     viewModel = viewModel,
                     appContext = appContext,

@@ -1,5 +1,9 @@
 package com.example.ui.screens.analysis
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateIntAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,13 +17,13 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.AddCircleOutline
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.GppGood
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -32,6 +36,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -58,6 +63,16 @@ fun RiskSummaryHeaderCard(
 ) {
     val report = contract.report
     val readiness = remember(report.findings) { SignReadinessEvaluator.evaluate(report) }
+    val animatedScore by animateIntAsState(
+        targetValue = readiness.score,
+        animationSpec = tween(durationMillis = 650, easing = FastOutSlowInEasing),
+        label = "readiness_score_int"
+    )
+    val animatedProgress by animateFloatAsState(
+        targetValue = readiness.score / 100f,
+        animationSpec = tween(durationMillis = 650, easing = FastOutSlowInEasing),
+        label = "readiness_progress"
+    )
     val (readinessBg, readinessFg) = when (readiness.verdict) {
         ReadinessVerdict.DO_NOT_SIGN ->
             MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.onErrorContainer
@@ -148,14 +163,14 @@ fun RiskSummaryHeaderCard(
                             color = readinessFg
                         )
                         Text(
-                            text = "${readiness.score}/100",
+                            text = "$animatedScore/100",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             color = readinessFg
                         )
                     }
                     LinearProgressIndicator(
-                        progress = { readiness.score / 100f },
+                        progress = { animatedProgress },
                         color = readinessFg,
                         trackColor = readinessFg.copy(alpha = 0.2f),
                         modifier = Modifier.fillMaxWidth()
@@ -185,7 +200,7 @@ fun RiskSummaryHeaderCard(
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Icon(
-                            imageVector = if (audioIsSpeaking) Icons.Default.Stop else Icons.Default.VolumeUp,
+                            imageVector = if (audioIsSpeaking) Icons.Default.Stop else Icons.AutoMirrored.Filled.VolumeUp,
                             contentDescription = if (audioIsSpeaking) "Stop audio summary" else "Listen to audio summary",
                             tint = if (audioIsSpeaking) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.size(18.dp)

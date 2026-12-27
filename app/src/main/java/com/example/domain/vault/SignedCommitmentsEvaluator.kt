@@ -103,7 +103,7 @@ object SignedCommitmentsEvaluator {
                 val whenText = if (daysLeft == 0L) "Today" else "In ${daysLeft}d"
                 "$whenText · ${nextReminder.label} (${nextReminder.contractTitle})"
             }
-            fallbackDeadlineHint != null -> fallbackDeadlineHint!!
+            fallbackDeadlineHint != null -> fallbackDeadlineHint
             else -> "No notice deadlines flagged"
         }
 

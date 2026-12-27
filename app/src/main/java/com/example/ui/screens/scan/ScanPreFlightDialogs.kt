@@ -52,7 +52,6 @@ fun LiveScanProgressCard(stage: AnalysisStage) {
     val statusText = when (stage) {
         is AnalysisStage.HeuristicReady -> stage.statusMessage
         is AnalysisStage.StreamingProgress -> "${stage.statusMessage} (${stage.receivedChars} chars received)"
-        else -> ""
     }
 
     Card(

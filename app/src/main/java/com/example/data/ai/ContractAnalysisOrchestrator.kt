@@ -17,6 +17,7 @@ import com.example.domain.model.ScanRequest
 import com.example.domain.privacy.LocalPiiRedactor
 import com.example.domain.rules.ContractChunker
 import com.example.domain.rules.DeterministicRulesEngine
+import com.google.firebase.FirebaseApp
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
@@ -63,6 +64,35 @@ class ContractAnalysisOrchestrator(
         if (request.executionMode == ExecutionMode.RULES_ONLY) {
             emit(AnalysisStage.Completed(instantHeuristicReport))
             return@flow
+        }
+
+        // Step 2b: Gracefully handle builds without Firebase configured
+        val wantsManagedFirebase = request.executionMode == ExecutionMode.AUTO_SMART_HYBRID ||
+            request.executionMode == ExecutionMode.MANAGED_CLOUD
+        val firebaseReady = runCatching { FirebaseApp.getApps(context).isNotEmpty() }.getOrDefault(false)
+        if (wantsManagedFirebase && !firebaseReady) {
+            if (request.executionMode == ExecutionMode.AUTO_SMART_HYBRID) {
+                emit(
+                    AnalysisStage.Completed(
+                        instantHeuristicReport.copy(
+                            engineUsedLabel = "Tier 4 · Offline Rules (${DeterministicRulesEngine.ruleCount} Rules)",
+                            fallbackNotice = "Completed with 100% on-device offline rules (configure BYOK in AI & Privacy Settings to enable custom cloud AI)."
+                        )
+                    )
+                )
+                return@flow
+            } else {
+                emitFallbackOrAsk(
+                    request = request,
+                    failure = AiFailure.ServerError(
+                        "Gemini Cloud",
+                        "Managed cloud AI is not configured in this build. Use Offline Rules or configure BYOK in AI & Privacy Settings."
+                    ),
+                    instantReport = instantHeuristicReport,
+                    attemptedTierLabel = "Managed Cloud · Gemini AI"
+                ) { stage -> emit(stage) }
+                return@flow
+            }
         }
 
         val activeTierLabel = when (request.executionMode) {

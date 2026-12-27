@@ -440,19 +440,27 @@ internal class ScanPipelineDelegate(
 
     private suspend fun persistDraftResult(report: ContractReport): String {
         val draft = _scanDraft.value
-        val id = draft.existingContractId ?: "doc_${UUID.randomUUID().toString().take(12)}"
+        val existingId = draft.existingContractId
+        val existing = existingId?.let { container.vaultRepository.getContract(it) }
+        val id = existingId ?: "doc_${UUID.randomUUID().toString().take(12)}"
         val now = System.currentTimeMillis()
+        val finalReport = if (existing != null) {
+            report.copy(lifecycleStatus = existing.report.lifecycleStatus)
+        } else {
+            report
+        }
         container.vaultRepository.saveContract(
             SavedContract(
                 id = id,
                 title = draft.title.trim().ifBlank { "${report.detectedType.displayName} Scan" },
                 rawText = draft.rawText.trim(),
-                contractType = report.detectedType,
+                contractType = finalReport.detectedType,
                 userRole = draft.userRole,
-                report = report,
+                report = finalReport,
                 isSampleDemo = false,
-                createdAtEpochMs = now,
-                updatedAtEpochMs = now
+                createdAtEpochMs = existing?.createdAtEpochMs ?: now,
+                updatedAtEpochMs = now,
+                isPinned = existing?.isPinned ?: false
             )
         )
         return id

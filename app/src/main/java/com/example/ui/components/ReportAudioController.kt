@@ -1,6 +1,8 @@
 package com.example.ui.components
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import androidx.compose.runtime.Composable
@@ -19,6 +21,7 @@ import java.util.Locale
 @Stable
 class ReportAudioController(context: Context) {
     private val appContext = context.applicationContext
+    private val mainHandler = Handler(Looper.getMainLooper())
     private var tts: TextToSpeech? = null
     private var ready by mutableStateOf(false)
 
@@ -37,38 +40,42 @@ class ReportAudioController(context: Context) {
         if (tts != null || isUnavailable) return
         tts = TextToSpeech(appContext) { status ->
             if (status == TextToSpeech.SUCCESS) {
-                val engine = tts
-                val result = engine?.setLanguage(Locale.getDefault())
+                val engine = tts ?: return@TextToSpeech
+                val result = engine.setLanguage(Locale.getDefault())
                 if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
-                    engine?.setLanguage(Locale.US)
+                    engine.setLanguage(Locale.US)
                 }
-                engine?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                     override fun onStart(utteranceId: String?) {
-                        isSpeaking = true
+                        mainHandler.post { isSpeaking = true }
                     }
 
                     override fun onDone(utteranceId: String?) {
-                        isSpeaking = false
+                        mainHandler.post { isSpeaking = false }
                     }
 
                     @Deprecated("Deprecated in Java")
                     override fun onError(utteranceId: String?) {
-                        isSpeaking = false
+                        mainHandler.post { isSpeaking = false }
                     }
 
                     override fun onError(utteranceId: String?, errorCode: Int) {
-                        isSpeaking = false
+                        mainHandler.post { isSpeaking = false }
                     }
                 })
-                ready = true
-                val queued = pendingText
-                pendingText = null
-                if (!queued.isNullOrBlank()) {
-                    speakNow(queued)
+                mainHandler.post {
+                    ready = true
+                    val queued = pendingText
+                    pendingText = null
+                    if (!queued.isNullOrBlank()) {
+                        speakNow(queued)
+                    }
                 }
             } else {
-                isUnavailable = true
-                isSpeaking = false
+                mainHandler.post {
+                    isUnavailable = true
+                    isSpeaking = false
+                }
             }
         }
     }

@@ -258,7 +258,8 @@ fun AiPrivacySettingsScreen(
                     onToggleInspectBeforeSend = onToggleInspectBeforeSend,
                     onToggleBiometricLock = onToggleBiometricLock,
                     onToggleBlockScreenshots = onToggleBlockScreenshots,
-                    onResetCloudConsent = onResetCloudConsent
+                    onResetCloudConsent = onResetCloudConsent,
+                    onShowMessage = onShowToast
                 )
             }
 

@@ -1,5 +1,7 @@
 package com.example.ui.screens.settings
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -34,6 +36,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -59,17 +62,24 @@ fun ExecutionModeSection(
     selectedMode: ExecutionMode,
     onSelectMode: (ExecutionMode) -> Unit
 ) {
-    SettingsSectionCard(title = "1. Default Execution Engine") {
+    SettingsSectionCard(title = "Default Execution Engine") {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             ExecutionMode.entries.forEach { mode ->
                 val selected = selectedMode == mode
+                val cardBg by animateColorAsState(
+                    targetValue = if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f) else MaterialTheme.colorScheme.background,
+                    animationSpec = tween(220),
+                    label = "mode_card_bg"
+                )
+                val borderColor by animateColorAsState(
+                    targetValue = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                    animationSpec = tween(220),
+                    label = "mode_card_border"
+                )
                 Surface(
                     shape = RoundedCornerShape(14.dp),
-                    color = if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f) else MaterialTheme.colorScheme.background,
-                    border = BorderStroke(
-                        1.dp,
-                        if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
-                    ),
+                    color = cardBg,
+                    border = BorderStroke(if (selected) 1.5.dp else 1.dp, borderColor),
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { onSelectMode(mode) }
@@ -104,7 +114,7 @@ fun FallbackPolicySection(
     selectedPolicy: FallbackPolicy,
     onSelectFallbackPolicy: (FallbackPolicy) -> Unit
 ) {
-    SettingsSectionCard(title = "2. Graceful Fallback Policy") {
+    SettingsSectionCard(title = "Graceful Fallback Policy") {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Surface(
                 shape = RoundedCornerShape(12.dp),
@@ -169,8 +179,31 @@ fun ByokStudioSection(
     onTestByokConnection: () -> Unit
 ) {
     var apiKeyVisible by remember { mutableStateOf(false) }
+    var baseUrlDraft by remember { mutableStateOf(settings.byokConfig.baseUrl) }
+    var modelIdDraft by remember { mutableStateOf(settings.byokConfig.modelId) }
+    var apiKeyDraft by remember { mutableStateOf(settings.byokConfig.apiKey) }
 
-    SettingsSectionCard(title = "4. BYOK & Custom Endpoint (Tier 2)") {
+    LaunchedEffect(settings.byokConfig.preset) {
+        baseUrlDraft = settings.byokConfig.baseUrl
+        modelIdDraft = settings.byokConfig.modelId
+    }
+    LaunchedEffect(settings.byokConfig.baseUrl) {
+        if (settings.byokConfig.baseUrl != baseUrlDraft && baseUrlDraft.isBlank()) {
+            baseUrlDraft = settings.byokConfig.baseUrl
+        }
+    }
+    LaunchedEffect(settings.byokConfig.modelId) {
+        if (settings.byokConfig.modelId != modelIdDraft && modelIdDraft.isBlank()) {
+            modelIdDraft = settings.byokConfig.modelId
+        }
+    }
+    LaunchedEffect(settings.byokConfig.apiKey) {
+        if (settings.byokConfig.apiKey != apiKeyDraft && apiKeyDraft.isBlank()) {
+            apiKeyDraft = settings.byokConfig.apiKey
+        }
+    }
+
+    SettingsSectionCard(title = "BYOK & Custom Endpoint (Tier 2)") {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -204,8 +237,11 @@ fun ByokStudioSection(
             }
 
             OutlinedTextField(
-                value = settings.byokConfig.baseUrl,
-                onValueChange = { url -> onUpdateByokConfig { it.copy(baseUrl = url) } },
+                value = baseUrlDraft,
+                onValueChange = { url ->
+                    baseUrlDraft = url
+                    onUpdateByokConfig { it.copy(baseUrl = url) }
+                },
                 label = { Text("Base URL (OpenAI / Anthropic / Local Ollama)") },
                 singleLine = true,
                 modifier = Modifier
@@ -214,8 +250,11 @@ fun ByokStudioSection(
             )
 
             OutlinedTextField(
-                value = settings.byokConfig.modelId,
-                onValueChange = { model -> onUpdateByokConfig { it.copy(modelId = model) } },
+                value = modelIdDraft,
+                onValueChange = { model ->
+                    modelIdDraft = model
+                    onUpdateByokConfig { it.copy(modelId = model) }
+                },
                 label = { Text("Model ID") },
                 placeholder = { Text("e.g., gpt-4o-mini, claude-3-5-haiku-latest, qwen2.5:7b") },
                 singleLine = true,
@@ -225,8 +264,11 @@ fun ByokStudioSection(
             )
 
             OutlinedTextField(
-                value = settings.byokConfig.apiKey,
-                onValueChange = { key -> onUpdateByokConfig { it.copy(apiKey = key) } },
+                value = apiKeyDraft,
+                onValueChange = { key ->
+                    apiKeyDraft = key
+                    onUpdateByokConfig { it.copy(apiKey = key) }
+                },
                 label = {
                     Text(
                         if (settings.byokConfig.preset.requiresApiKey) "API Key (Encrypted locally)" else "API Key (Optional for local server)"

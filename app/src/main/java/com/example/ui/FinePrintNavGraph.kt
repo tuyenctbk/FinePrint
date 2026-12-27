@@ -1,6 +1,11 @@
 package com.example.ui
 
 import android.content.Context
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.core.EaseOutCubic
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.VerticalDivider
@@ -36,7 +41,6 @@ const val ROUTE_COMPARE = "compare?baselineId={baselineId}&revisedId={revisedId}
 @Composable
 internal fun FinePrintNavGraph(
     navController: NavHostController,
-    startDestination: String,
     useListDetail: Boolean,
     viewModel: FinePrintViewModel,
     appContext: Context,
@@ -64,35 +68,46 @@ internal fun FinePrintNavGraph(
     val byokTestRunning by viewModel.byokTestRunning.collectAsStateWithLifecycle()
     val byokTestResult by viewModel.byokTestResult.collectAsStateWithLifecycle()
 
+    val topLevelRoutes = setOf(ROUTE_VAULT, ROUTE_SCAN, ROUTE_SETTINGS)
     NavHost(
         navController = navController,
-        startDestination = startDestination,
+        startDestination = ROUTE_VAULT,
         enterTransition = {
-            androidx.compose.animation.fadeIn(animationSpec = androidx.compose.animation.core.tween(220)) +
-                slideIntoContainer(
-                    androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection.Start,
-                    animationSpec = androidx.compose.animation.core.tween(220)
-                )
+            if (initialState.destination.route in topLevelRoutes && targetState.destination.route in topLevelRoutes) {
+                fadeIn(animationSpec = tween(200))
+            } else {
+                fadeIn(animationSpec = tween(240, easing = EaseOutCubic)) +
+                    slideIntoContainer(
+                        AnimatedContentTransitionScope.SlideDirection.Start,
+                        animationSpec = tween(260, easing = EaseOutCubic)
+                    )
+            }
         },
         exitTransition = {
-            androidx.compose.animation.fadeOut(animationSpec = androidx.compose.animation.core.tween(180)) +
-                slideOutOfContainer(
-                    androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection.Start,
-                    animationSpec = androidx.compose.animation.core.tween(180)
-                )
+            if (initialState.destination.route in topLevelRoutes && targetState.destination.route in topLevelRoutes) {
+                fadeOut(animationSpec = tween(160))
+            } else {
+                fadeOut(animationSpec = tween(180)) +
+                    slideOutOfContainer(
+                        AnimatedContentTransitionScope.SlideDirection.Start,
+                        animationSpec = tween(220, easing = EaseOutCubic),
+                        targetOffset = { it / 4 }
+                    )
+            }
         },
         popEnterTransition = {
-            androidx.compose.animation.fadeIn(animationSpec = androidx.compose.animation.core.tween(220)) +
+            fadeIn(animationSpec = tween(220, easing = EaseOutCubic)) +
                 slideIntoContainer(
-                    androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection.End,
-                    animationSpec = androidx.compose.animation.core.tween(220)
+                    AnimatedContentTransitionScope.SlideDirection.End,
+                    animationSpec = tween(240, easing = EaseOutCubic),
+                    initialOffset = { it / 4 }
                 )
         },
         popExitTransition = {
-            androidx.compose.animation.fadeOut(animationSpec = androidx.compose.animation.core.tween(180)) +
+            fadeOut(animationSpec = tween(180)) +
                 slideOutOfContainer(
-                    androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection.End,
-                    animationSpec = androidx.compose.animation.core.tween(180)
+                    AnimatedContentTransitionScope.SlideDirection.End,
+                    animationSpec = tween(220, easing = EaseOutCubic)
                 )
         },
         modifier = modifier

@@ -1,6 +1,9 @@
 package com.example.ui.screens.vault
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,6 +38,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -57,7 +63,8 @@ fun VaultContractCard(
     onTogglePin: () -> Unit,
     onRename: () -> Unit,
     onUpdateLifecycleStatus: (ContractLifecycleStatus) -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val report = contract.report
     val readiness = remember(report.findings) { SignReadinessEvaluator.evaluate(report) }
@@ -83,10 +90,21 @@ fun VaultContractCard(
         OverallRiskLevel.LOW -> MaterialTheme.colorScheme.onSecondaryContainer
     }
 
+    val accentStripe = when (report.overallRiskLevel) {
+        OverallRiskLevel.HIGH -> MaterialTheme.colorScheme.error
+        OverallRiskLevel.MODERATE -> MaterialTheme.colorScheme.tertiary
+        OverallRiskLevel.LOW -> MaterialTheme.colorScheme.secondary
+    }
+    val pinTint by animateColorAsState(
+        targetValue = if (contract.isPinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+        animationSpec = tween(220),
+        label = "pin_tint"
+    )
+
     val (statusBg, statusFg) = lifecycleColors(report.lifecycleStatus)
 
     Card(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .testTag("vault_contract_card_${contract.id}")
             .clickable(onClick = onOpen),
@@ -97,7 +115,14 @@ fun VaultContractCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .drawBehind {
+                    drawRect(
+                        color = accentStripe,
+                        topLeft = Offset.Zero,
+                        size = Size(width = 4.dp.toPx(), height = size.height)
+                    )
+                }
+                .padding(start = 20.dp, end = 16.dp, top = 16.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Row(
@@ -206,21 +231,6 @@ fun VaultContractCard(
                                 }
                             }
                         }
-                        if (contract.isSampleDemo) {
-                            item {
-                                Surface(
-                                    shape = RoundedCornerShape(6.dp),
-                                    color = MaterialTheme.colorScheme.surfaceVariant
-                                ) {
-                                    Text(
-                                        text = "SAMPLE DEMO",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
-                                    )
-                                }
-                            }
-                        }
                     }
                     Text(
                         text = contract.title,
@@ -244,7 +254,7 @@ fun VaultContractCard(
                         Icon(
                             imageVector = if (contract.isPinned) Icons.Filled.PushPin else Icons.Outlined.PushPin,
                             contentDescription = if (contract.isPinned) "Unpin ${contract.title}" else "Pin ${contract.title}",
-                            tint = if (contract.isPinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            tint = pinTint,
                             modifier = Modifier.size(19.dp)
                         )
                     }

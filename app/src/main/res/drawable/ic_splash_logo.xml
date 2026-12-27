@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Subtle circular halo inside 160dp safe zone -->
+    <path
+        android:fillColor="#1B3A5A"
+        android:pathData="M54,24 A30,30 0 1,0 54,84 A30,30 0 1,0 54,24 Z" />
+    <!-- Parchment document -->
+    <path
+        android:fillColor="#FAF7F2"
+        android:pathData="M40,32 L68,32 C70.5,32 72.5,34 72.5,36.5 L72.5,71.5 C72.5,74 70.5,76 68,76 L40,76 C37.5,76 35.5,74 35.5,71.5 L35.5,36.5 C35.5,34 37.5,32 40,32 Z" />
+    <!-- Document border -->
+    <path
+        android:strokeColor="#132B43"
+        android:strokeWidth="1.8"
+        android:pathData="M40,32 L68,32 C70.5,32 72.5,34 72.5,36.5 L72.5,71.5 C72.5,74 70.5,76 68,76 L40,76 C37.5,76 35.5,74 35.5,71.5 L35.5,36.5 C35.5,34 37.5,32 40,32 Z" />
+    <!-- Crimson red-flag bookmark ribbon -->
+    <path
+        android:fillColor="#C62828"
+        android:pathData="M59,32 L67,32 L67,46 L63,43 L59,46 Z" />
+    <!-- Minimal contract text lines -->
+    <path
+        android:fillColor="#132B43"
+        android:pathData="M41,42 L55,42 L55,44.6 L41,44.6 Z M41,48.5 L56,48.5 L56,51.1 L41,51.1 Z M41,55 L52,55 L52,57.6 L41,57.6 Z M41,61.5 L54,61.5 L54,64.1 L41,64.1 Z M41,68 L59,68 L59,70.6 L41,70.6 Z" />
+    <!-- Magnifying lens handle -->
+    <path
+        android:strokeColor="#D9A441"
+        android:strokeWidth="4.2"
+        android:strokeLineCap="round"
+        android:pathData="M65,63 L73.5,71.5" />
+    <!-- Magnifying lens glass tint -->
+    <path
+        android:fillColor="#330F6B5E"
+        android:pathData="M58.5,47.5 A9,9 0 1,0 58.5,65.5 A9,9 0 1,0 58.5,47.5 Z" />
+    <!-- Magnifying lens rim -->
+    <path
+        android:strokeColor="#D9A441"
+        android:strokeWidth="3.2"
+        android:fillColor="#00000000"
+        android:pathData="M58.5,47.5 A9,9 0 1,0 58.5,65.5 A9,9 0 1,0 58.5,47.5 Z" />
+    <!-- Lens highlight arc -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.4"
+        android:strokeLineCap="round"
+        android:pathData="M53.5,52.5 A6.5,6.5 0 0,1 58.5,50.5" />
+</vector>
