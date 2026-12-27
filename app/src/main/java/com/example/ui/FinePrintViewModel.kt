@@ -161,9 +161,6 @@ class FinePrintViewModel(private val container: AppContainer) : ViewModel() {
             }
         }
         viewModelScope.launch {
-            container.vaultRepository.seedDemoContractsIfEmpty()
-        }
-        viewModelScope.launch {
             val metrics = container.engagementStore.recordSessionStart()
             val decision = AutoSuggestionEngine.evaluate(
                 metrics = metrics,

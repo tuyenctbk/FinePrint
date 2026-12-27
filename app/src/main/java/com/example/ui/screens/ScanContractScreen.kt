@@ -55,7 +55,6 @@ import com.example.ui.screens.scan.RedactionPreviewDialog
 import com.example.ui.screens.scan.ScanActionButtonsColumn
 import com.example.ui.screens.scan.ScanDraftEditorCard
 import com.example.ui.screens.scan.ScanPreFlightOptionsCard
-import com.example.ui.screens.scan.StarterTemplatesStrip
 import com.example.ui.screens.scan.hasClipboardTextReady
 import com.example.ui.screens.scan.readClipboardPlainText
 import java.io.File
@@ -212,27 +211,6 @@ fun ScanContractScreen(
                         )
                     },
                     onLaunchCamera = { launchCameraCapture() }
-                )
-            }
-
-            item(key = "starter_templates_strip") {
-                StarterTemplatesStrip(
-                    enabled = !draft.isExtractingDocument && !isScanning,
-                    hasExistingText = draft.rawText.isNotBlank() || draft.title.isNotBlank(),
-                    onSelectTemplate = { template ->
-                        appendModeOverride = null
-                        onTitleChange(template.title)
-                        onTypeChange(template.contractType)
-                        onRoleChange(template.userRole)
-                        onTextChange(template.sampleText)
-                        onShowToast("Loaded ${template.chipLabel} starter sample.")
-                    },
-                    onClearDraft = {
-                        appendModeOverride = null
-                        onTitleChange("")
-                        onTextChange("")
-                        onTypeChange(ContractType.AUTO_DETECT)
-                    }
                 )
             }
 

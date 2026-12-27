@@ -15,20 +15,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AddLink
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DocumentScanner
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.WarningAmber
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -51,8 +48,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.R
-import com.example.domain.scan.StarterContractTemplate
-import com.example.domain.scan.StarterContractTemplates
 
 @Composable
 fun CaptureSourceStrip(
@@ -129,54 +124,6 @@ fun CaptureSourceStrip(
                 },
                 modifier = Modifier.testTag("scan_append_capture_chip")
             )
-        }
-    }
-}
-
-@Composable
-fun StarterTemplatesStrip(
-    enabled: Boolean,
-    hasExistingText: Boolean,
-    onSelectTemplate: (StarterContractTemplate) -> Unit,
-    onClearDraft: () -> Unit
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "Try a Starter Sample",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            if (hasExistingText) {
-                TextButton(
-                    onClick = onClearDraft,
-                    enabled = enabled,
-                    modifier = Modifier.testTag("scan_clear_draft_button")
-                ) {
-                    Text("Clear")
-                }
-            }
-        }
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(StarterContractTemplates.all, key = { it.id }) { template ->
-                AssistChip(
-                    onClick = { onSelectTemplate(template) },
-                    enabled = enabled,
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Default.AutoAwesome,
-                            contentDescription = null,
-                            modifier = Modifier.size(15.dp)
-                        )
-                    },
-                    label = { Text(template.chipLabel) },
-                    modifier = Modifier.testTag("starter_template_${template.id}")
-                )
-            }
         }
     }
 }

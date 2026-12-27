@@ -4,7 +4,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
-import com.example.data.local.DemoContractSamples
+import com.example.data.local.TestContractSamples
 import com.example.data.local.SavedContract
 import com.example.domain.diff.ContractDiffEngine
 import com.example.domain.diff.RedlineMemoExporter
@@ -36,7 +36,7 @@ class RedlineMemoAndIcsExportTest {
 
     @Test
     fun redlineMemoExporter_buildsStructuredMemoWithPiiRedactionAndDiffs() {
-        val rawA = DemoContractSamples.RESIDENTIAL_LEASE +
+        val rawA = TestContractSamples.RESIDENTIAL_LEASE +
             "\nContact tenant@example.com or 415-555-0182 for keys."
         val rawB = rawA
             .replace("automatic 12-month renewal", "month-to-month after term upon mutual written consent")

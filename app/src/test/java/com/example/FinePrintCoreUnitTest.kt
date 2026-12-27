@@ -30,7 +30,6 @@ import com.example.domain.rules.ContractChunker
 import com.example.domain.rules.DeterministicRulesEngine
 import com.example.domain.rules.NegotiationTone
 import com.example.domain.rules.PromptEscapeHatchBuilder
-import com.example.domain.scan.StarterContractTemplates
 import com.example.domain.vault.SignedCommitmentsEvaluator
 import com.example.domain.viewer.DocumentViewerUtils
 import org.junit.Assert.assertEquals
@@ -543,24 +542,6 @@ class FinePrintCoreUnitTest {
         assertTrue(summary.nextDeadlineHeadline.contains("In 5d"))
         assertTrue(summary.nextDeadlineHeadline.contains("Oakwood Lease"))
         assertEquals("\$2,269/mo", summary.formattedMonthlyTotal)
-    }
-
-    @Test
-    fun starterContractTemplates_coverAllPlaybookCategoriesWithAnalyzableText() {
-        assertEquals(5, StarterContractTemplates.all.size)
-        StarterContractTemplates.all.forEach { template ->
-            assertTrue("Template ${template.id} should have meaningful text", template.sampleText.length >= 120)
-            val report = DeterministicRulesEngine.analyze(
-                rawText = template.sampleText,
-                requestedType = template.contractType,
-                userRole = template.userRole,
-                sensitivity = RiskSensitivity.BALANCED
-            )
-            assertTrue(
-                "Template ${template.id} should surface findings",
-                report.findings.isNotEmpty()
-            )
-        }
     }
 
     @Test

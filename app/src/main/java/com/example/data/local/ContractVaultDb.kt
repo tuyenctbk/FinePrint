@@ -202,14 +202,6 @@ class VaultRepository(private val dao: ContractDao) {
         )
     }
 
-    /**
-     * Seeds realistic bundled demo contracts on first run so users (and Play reviewers)
-     * can test red-flag highlights, PII redaction, AI deep scan, and fallback modes immediately.
-     */
-    suspend fun seedDemoContractsIfEmpty() {
-        // Sample demo seeding disabled to keep vault completely clean of hardcoded sample data.
-    }
-
     private fun ContractEntity.toDomainOrNull(): SavedContract? = runCatching {
         SavedContract(
             id = id,
@@ -224,46 +216,4 @@ class VaultRepository(private val dao: ContractDao) {
             isPinned = isPinned
         )
     }.getOrNull()
-}
-
-object DemoContractSamples {
-    val GYM_MEMBERSHIP = """
-APEX FITNESS CLUB — 24-MONTH PREMIER MEMBERSHIP AGREEMENT
-Member: Alex Morgan | Email: alex.morgan@example.com | Phone: (555) 234-8910
-Address: 420 Cedar Avenue, Apt 4B | Account No: 9988112233
-
-1. DUES & FEES: Member agrees to pay $69.00/month plus a non-refundable initiation fee of $99.00 and an annual enhancement fee of $79.00 billed every October 1, 2026. Apex Fitness reserves the right to increase fees or dues at its sole discretion with 15 days notice.
-
-2. AUTOMATIC RENEWAL & CANCELLATION: This agreement begins November 1, 2026 and shall automatically renew for successive 12 months terms unless Member delivers written cancellation notice via certified mail at least 60 days prior to the renewal date. Email or phone cancellations are not valid.
-
-3. EARLY EXIT PENALTY: Terminating prior to the end of the commitment triggers an early termination fee equal to 50% of the remaining balance of the contract (up to $828.00). No refunds under any circumstances.
-
-4. WAIVER & DISPUTES: Member waives all claims for negligence or injury on club premises and agrees to binding arbitration and a class-action waiver for all disputes.
-    """.trimIndent()
-
-    val FREELANCE_AGREEMENT = """
-NOVACORP DIGITAL LLC — INDEPENDENT CONTRACTOR SERVICES AGREEMENT
-Contractor: Jordan Lee | Email: jordan.dev@example.com | SSN: 123-45-6789
-
-1. SCOPE & REVISIONS: Contractor will deliver the mobile app redesign for a fixed fee of $6,500.00. Contractor agrees to provide unlimited revisions and additional work as requested at no extra cost until Client's sole satisfaction prior to payment.
-
-2. PAYMENT TERMS: Approved invoices shall be paid on Net 90 terms, and paid only upon Client's receipt of funds from Client's end customer.
-
-3. INTELLECTUAL PROPERTY: All deliverables, source code, and pre-existing tools or libraries used in connection with this project are deemed a work made for hire, and Contractor grants Client irrevocable, perpetual, worldwide ownership of all right, title, and interest in all intellectual property created during the term.
-
-4. NON-COMPETE & LIABILITY: Contractor shall not directly or indirectly engage or provide services to any similar business for 24 months after termination. Contractor agrees to indemnify, defend, and hold harmless Client with unlimited liability for any claim related to the deliverables. Client may terminate this agreement at any time without cause and with no refund or further liability.
-    """.trimIndent()
-
-    val RESIDENTIAL_LEASE = """
-OAKWOOD APARTMENTS — 12-MONTH RESIDENTIAL LEASE AGREEMENT
-Tenant: Taylor Chen | Phone: 415-555-0194 | Address: 785 Oakwood Drive, Unit 302
-
-1. RENT & DEPOSITS: Monthly rent is $2,350.00 due on the 1st of each month, with a $2,350.00 security deposit and a mandatory cleaning fee of $450.00 (non-refundable). Late rent incurs a 10% late fee after 3 days.
-
-2. RENEWAL: Lease term ends August 31, 2027 and will automatically renew for an additional year unless Tenant provides 60 days written notice before expiration. Early vacating requires paying an early termination fee of $4,700.00 plus remaining balance of the lease.
-
-3. REPAIRS & ACCESS: Tenant accepts the unit in as-is condition with no warranty. Tenant is solely responsible for all plumbing, appliance, and HVAC repairs over $50. Landlord may enter the premises at any time without notice for inspections or showings.
-
-4. DEPOSIT FORFEITURE: Any minor scuffing or missed notice window results in the security deposit being automatically forfeited in full, and Landlord may deduct normal wear and tear at its sole discretion.
-    """.trimIndent()
 }

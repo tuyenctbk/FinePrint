@@ -3,7 +3,7 @@ package com.example
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.example.data.local.CustomSnippetsStore
-import com.example.data.local.DemoContractSamples
+import com.example.data.local.TestContractSamples
 import com.example.data.local.SavedContract
 import com.example.domain.export.PdfAuditReportExporter
 import com.example.domain.model.ClauseTriageStatus
@@ -64,7 +64,7 @@ class CustomSnippetsAndPdfRobolectricTest {
 
     @Test
     fun pdfAuditReportExporter_buildsReadinessRedactedContentAndFairRewrites() {
-        val raw = DemoContractSamples.RESIDENTIAL_LEASE
+        val raw = TestContractSamples.RESIDENTIAL_LEASE
         val baseReport = DeterministicRulesEngine.analyze(
             rawText = raw,
             requestedType = ContractType.LEASE,
