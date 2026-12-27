@@ -207,52 +207,7 @@ class VaultRepository(private val dao: ContractDao) {
      * can test red-flag highlights, PII redaction, AI deep scan, and fallback modes immediately.
      */
     suspend fun seedDemoContractsIfEmpty() {
-        if (dao.countAll() > 0) return
-
-        val now = System.currentTimeMillis()
-        val demos = listOf(
-            Triple(
-                "demo_gym_contract",
-                "Apex Fitness 24-Month Membership",
-                DemoContractSamples.GYM_MEMBERSHIP
-            ) to Pair(ContractType.GYM, UserRole.MEMBER_BUYER),
-            Triple(
-                "demo_freelance_sow",
-                "NovaCorp Freelance & IP Agreement",
-                DemoContractSamples.FREELANCE_AGREEMENT
-            ) to Pair(ContractType.FREELANCE, UserRole.FREELANCER),
-            Triple(
-                "demo_apartment_lease",
-                "Oakwood Apartments Residential Lease",
-                DemoContractSamples.RESIDENTIAL_LEASE
-            ) to Pair(ContractType.LEASE, UserRole.TENANT)
-        )
-
-        demos.forEachIndexed { index, (info, meta) ->
-            val (id, title, text) = info
-            val (type, role) = meta
-            val redaction = LocalPiiRedactor.redact(text)
-            val report = DeterministicRulesEngine.analyze(
-                rawText = text,
-                requestedType = type,
-                userRole = role,
-                sensitivity = RiskSensitivity.BALANCED,
-                redactedCount = redaction.items.size
-            )
-            saveContract(
-                SavedContract(
-                    id = id,
-                    title = title,
-                    rawText = text,
-                    contractType = type,
-                    userRole = role,
-                    report = report,
-                    isSampleDemo = true,
-                    createdAtEpochMs = now - (index * 60_000L),
-                    updatedAtEpochMs = now - (index * 60_000L)
-                )
-            )
-        }
+        // Sample demo seeding disabled to keep vault completely clean of hardcoded sample data.
     }
 
     private fun ContractEntity.toDomainOrNull(): SavedContract? = runCatching {
