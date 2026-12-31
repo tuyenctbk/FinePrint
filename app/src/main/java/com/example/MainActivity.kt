@@ -1,5 +1,9 @@
 package com.example
 
+import androidx.activity.result.contract.ActivityResultContracts
+import com.example.update.InAppUpdateController
+import com.example.update.InAppUpdateHost
+
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -34,6 +38,14 @@ private const val KEY_LOCK_INITIALIZED = "key_lock_initialized"
 private const val KEY_BACKGROUNDED_AT_MS = "key_backgrounded_at_ms"
 
 class MainActivity : FragmentActivity() {
+    private lateinit var inAppUpdateController: InAppUpdateController
+
+    private val inAppUpdateLauncher = registerForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult()
+    ) { result ->
+        inAppUpdateController.handleActivityResult(result.resultCode)
+    }
+
 
     private lateinit var viewModel: FinePrintViewModel
     private val isVaultLocked = mutableStateOf(false)
@@ -47,6 +59,10 @@ class MainActivity : FragmentActivity() {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
 
+        inAppUpdateController = InAppUpdateController(this).also {
+            it.attach(inAppUpdateLauncher)
+        }
+        inAppUpdateController.checkForUpdates(manual = false, autoLaunchFlow = true)
         // STEP 1 (MANDATORY): Configure Firebase App Check with launch Intent before any UI or ViewModel
         configureAppCheck(this, intent)
 
@@ -72,6 +88,8 @@ class MainActivity : FragmentActivity() {
         handleNotificationContractIntent(intent)
 
         setContent {
+            InAppUpdateHost(controller = inAppUpdateController) {
+
             val settings by viewModel.settings.collectAsStateWithLifecycle()
             val hasLoadedSettings by viewModel.hasLoadedSettings.collectAsStateWithLifecycle()
 
@@ -125,6 +143,8 @@ class MainActivity : FragmentActivity() {
                     }
                 }
             }
+        
+            }
         }
     }
 
@@ -137,6 +157,7 @@ class MainActivity : FragmentActivity() {
 
     override fun onStart() {
         super.onStart()
+        if (::inAppUpdateController.isInitialized) inAppUpdateController.onStart()
         if (
             ::viewModel.isInitialized &&
             viewModel.settings.value.biometricLockEnabled &&
@@ -151,6 +172,7 @@ class MainActivity : FragmentActivity() {
     }
 
     override fun onStop() {
+        if (::inAppUpdateController.isInitialized) inAppUpdateController.onStop()
         super.onStop()
         if (
             !isChangingConfigurations &&
@@ -217,5 +239,15 @@ class MainActivity : FragmentActivity() {
             }
             else -> false
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::inAppUpdateController.isInitialized) inAppUpdateController.resumeStalledUpdateIfNeeded()
+    }
+
+    override fun onDestroy() {
+        if (::inAppUpdateController.isInitialized) inAppUpdateController.onDestroy()
+        super.onDestroy()
     }
 }
